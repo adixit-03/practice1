@@ -1,0 +1,250 @@
+# HOSPITAL MANAGEMENT SYSTEM
+# Pure Python Project
+
+import os
+
+PATIENT_FILE = "patients.txt"
+
+
+# -----------------------------
+# ADD PATIENT
+# -----------------------------
+def add_patient():
+    print("\n--- ADD PATIENT ---")
+
+    patient_id = input("Enter Patient ID: ")
+    name = input("Enter Patient Name: ")
+    age = input("Enter Age: ")
+    disease = input("Enter Disease: ")
+    doctor = input("Enter Doctor Name: ")
+
+    patient_data = f"{patient_id},{name},{age},{disease},{doctor}\n"
+
+    file = open(PATIENT_FILE, "a")
+    file.write(patient_data)
+    file.close()
+
+    print("Patient added successfully!")
+
+
+# -----------------------------
+# VIEW ALL PATIENTS
+# -----------------------------
+def view_patients():
+    print("\n--- ALL PATIENTS ---")
+
+    if not os.path.exists(PATIENT_FILE):
+        print("No patient records found.")
+        return
+
+    file = open(PATIENT_FILE, "r")
+    records = file.readlines()
+    file.close()
+
+    if len(records) == 0:
+        print("No patient data available.")
+        return
+
+    for record in records:
+        patient = record.strip().split(",")
+
+        print("\nPatient ID :", patient[0])
+        print("Name       :", patient[1])
+        print("Age        :", patient[2])
+        print("Disease    :", patient[3])
+        print("Doctor     :", patient[4])
+
+
+# -----------------------------
+# SEARCH PATIENT
+# -----------------------------
+def search_patient():
+    print("\n--- SEARCH PATIENT ---")
+
+    search_id = input("Enter Patient ID to search: ")
+
+    found = False
+
+    if not os.path.exists(PATIENT_FILE):
+        print("No records found.")
+        return
+
+    file = open(PATIENT_FILE, "r")
+
+    for line in file:
+        patient = line.strip().split(",")
+
+        if patient[0] == search_id:
+            print("\nPatient Found!")
+            print("Patient ID :", patient[0])
+            print("Name       :", patient[1])
+            print("Age        :", patient[2])
+            print("Disease    :", patient[3])
+            print("Doctor     :", patient[4])
+
+            found = True
+            break
+
+    file.close()
+
+    if not found:
+        print("Patient not found.")
+
+
+# -----------------------------
+# DELETE PATIENT
+# -----------------------------
+def delete_patient():
+    print("\n--- DELETE PATIENT ---")
+
+    delete_id = input("Enter Patient ID to delete: ")
+
+    if not os.path.exists(PATIENT_FILE):
+        print("No records found.")
+        return
+
+    file = open(PATIENT_FILE, "r")
+    records = file.readlines()
+    file.close()
+
+    found = False
+
+    file = open(PATIENT_FILE, "w")
+
+    for line in records:
+        patient = line.strip().split(",")
+
+        if patient[0] != delete_id:
+            file.write(line)
+        else:
+            found = True
+
+    file.close()
+
+    if found:
+        print("Patient deleted successfully!")
+    else:
+        print("Patient not found.")
+
+
+# -----------------------------
+# UPDATE PATIENT
+# -----------------------------
+def update_patient():
+    print("\n--- UPDATE PATIENT ---")
+
+    update_id = input("Enter Patient ID to update: ")
+
+    if not os.path.exists(PATIENT_FILE):
+        print("No records found.")
+        return
+
+    file = open(PATIENT_FILE, "r")
+    records = file.readlines()
+    file.close()
+
+    found = False
+
+    file = open(PATIENT_FILE, "w")
+
+    for line in records:
+        patient = line.strip().split(",")
+
+        if patient[0] == update_id:
+            print("\nEnter New Details")
+
+            new_name = input("Enter New Name: ")
+            new_age = input("Enter New Age: ")
+            new_disease = input("Enter New Disease: ")
+            new_doctor = input("Enter New Doctor: ")
+
+            new_record = f"{update_id},{new_name},{new_age},{new_disease},{new_doctor}\n"
+
+            file.write(new_record)
+
+            found = True
+
+        else:
+            file.write(line)
+
+    file.close()
+
+    if found:
+        print("Patient updated successfully!")
+    else:
+        print("Patient not found.")
+
+
+# -----------------------------
+# BILL GENERATION
+# -----------------------------
+def generate_bill():
+    print("\n--- BILL GENERATION ---")
+
+    patient_name = input("Enter Patient Name: ")
+
+    consultation_fee = int(input("Enter Consultation Fee: "))
+    medicine_fee = int(input("Enter Medicine Fee: "))
+    room_fee = int(input("Enter Room Fee: "))
+
+    total = consultation_fee + medicine_fee + room_fee
+
+    print("\n----- HOSPITAL BILL -----")
+    print("Patient Name      :", patient_name)
+    print("Consultation Fee  :", consultation_fee)
+    print("Medicine Fee      :", medicine_fee)
+    print("Room Fee          :", room_fee)
+    print("Total Bill        :", total)
+
+    bill_file = open("bills.txt", "a")
+
+    bill_file.write("\n----- BILL -----\n")
+    bill_file.write(f"Patient Name : {patient_name}\n")
+    bill_file.write(f"Total Bill   : {total}\n")
+
+    bill_file.close()
+
+    print("\nBill saved successfully!")
+
+
+# -----------------------------
+# MAIN MENU
+# -----------------------------
+while True:
+
+    print("\n========== HOSPITAL MANAGEMENT SYSTEM ==========")
+
+    print("1. Add Patient")
+    print("2. View All Patients")
+    print("3. Search Patient")
+    print("4. Update Patient")
+    print("5. Delete Patient")
+    print("6. Generate Bill")
+    print("7. Exit")
+
+    choice = input("\nEnter your choice: ")
+
+    if choice == "1":
+        add_patient()
+
+    elif choice == "2":
+        view_patients()
+
+    elif choice == "3":
+        search_patient()
+
+    elif choice == "4":
+        update_patient()
+
+    elif choice == "5":
+        delete_patient()
+
+    elif choice == "6":
+        generate_bill()
+
+    elif choice == "7":
+        print("Exiting program...")
+        break
+
+    else:
+        print("Invalid choice. Please try again.")

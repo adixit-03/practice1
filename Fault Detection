@@ -1,0 +1,95 @@
+# Fault Detection in Electronic Circuits using Machine Learning
+# ---------------------------------------------------------
+# This project predicts whether an electronic circuit is
+# NORMAL or FAULTY using Machine Learning.
+
+# IMPORT LIBRARIES
+
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.metrics import accuracy_score
+
+# CREATE DATASET
+# 0 = Normal
+# 1 = Fault
+
+
+data = {
+    'Voltage': [220, 215, 230, 180, 175, 240, 225, 170, 260, 210,
+                205, 190, 250, 160, 245, 222, 228, 185, 178, 255],
+
+    'Current': [5, 4.8, 5.2, 8, 8.5, 3, 4.5, 9, 2.5, 5.1,
+                5.3, 7.8, 2.8, 9.2, 3.1, 5, 4.9, 7.5, 8.2, 2.7],
+
+    'Resistance': [44, 45, 43, 22, 20, 80, 50, 18, 95, 42,
+                   40, 25, 90, 15, 88, 46, 44, 24, 19, 92],
+
+    'Temperature': [35, 36, 34, 70, 75, 30, 38, 80, 28, 37,
+                    39, 68, 29, 82, 31, 36, 35, 72, 78, 27],
+
+    'Fault': [0, 0, 0, 1, 1, 0, 0, 1, 0, 0,
+              0, 1, 0, 1, 0, 0, 0, 1, 1, 0]
+}
+
+df = pd.DataFrame(data)
+
+# DISPLAY DATASET
+
+print("\n========== DATASET ==========")
+print(df)
+
+X = df[['Voltage', 'Current', 'Resistance', 'Temperature']]
+Y = df['Fault']
+
+X_train, X_test, Y_train, Y_test = train_test_split(
+    X, Y, test_size=0.2, random_state=42)
+
+model = DecisionTreeClassifier()
+model.fit(X_train, Y_train)
+Y_pred = model.predict(X_test)
+
+# MODEL ACCURACY
+
+accuracy = accuracy_score(Y_test, Y_pred)
+
+print("\n========== MODEL ACCURACY ==========")
+print("Accuracy:", round(accuracy * 100, 2), "%")
+
+# PREDICT NEW CIRCUIT DATA
+
+print("\n========== FAULT PREDICTION ==========")
+
+voltage = float(input("Enter Voltage: "))
+current = float(input("Enter Current: "))
+resistance = float(input("Enter Resistance: "))
+temperature = float(input("Enter Temperature: "))
+
+new_data = [[voltage, current, resistance, temperature]]
+
+prediction = model.predict(new_data)
+
+# DISPLAY RESULT
+
+if prediction[0] == 0:
+    print("\nCircuit Status: NORMAL")
+else:
+    print("\nCircuit Status: FAULT DETECTED")
+
+
+plt.figure(figsize=(8, 5))
+
+plt.plot(df['Voltage'], label='Voltage')
+plt.plot(df['Temperature'], label='Temperature')
+
+plt.title('Voltage and Temperature Analysis')
+plt.xlabel('Circuit Samples')
+plt.ylabel('Values')
+
+plt.legend()
+plt.grid(True)
+
+plt.show()
+
+print("\nProject Execution Completed Successfully!")
